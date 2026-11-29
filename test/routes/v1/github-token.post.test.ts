@@ -93,7 +93,22 @@ test('rejects an empty body with a JSON content type', async ({ onTestFinished }
   expect(f.tokenIssuer).not.toHaveBeenCalled()
 })
 
-for (const role of ['planner', 'coder']) {
+for (const [role, permissions] of Object.entries({
+  planner: {
+    contents: 'read',
+    issues: 'read',
+  },
+  coder: {
+    contents: 'write',
+    pull_requests: 'write',
+    issues: 'read',
+  },
+  reviewer: {
+    contents: 'read',
+    pull_requests: 'write',
+    issues: 'read',
+  },
+})) {
   test(`issues a scoped token for ${role}`, async ({ onTestFinished }) => {
     const f = fixture()
     onTestFinished(() => f.app.close())
@@ -123,16 +138,7 @@ for (const role of ['planner', 'coder']) {
     expect(f.tokenIssuer).toHaveBeenCalledExactlyOnceWith({
       repositoryId: 123,
       installationId: 456,
-      permissions: role === 'planner'
-        ? {
-          contents: 'read',
-          issues: 'read',
-        }
-        : {
-          contents: 'write',
-          pull_requests: 'write',
-          issues: 'read',
-        },
+      permissions,
     })
     expect(f.tokenValidator.mock.invocationCallOrder[0]).toBeLessThan(f.podLookup.mock.invocationCallOrder[0])
     expect(f.podLookup.mock.invocationCallOrder[0]).toBeLessThan(f.tokenIssuer.mock.invocationCallOrder[0])
@@ -206,7 +212,7 @@ for (const review of [
 }
 
 for (const claim of [
-  { serviceAccount: 'reviewer' },
+  { serviceAccount: 'unknown-role' },
   { serviceAccount: 'toString' },
   { namespace: 'default' },
 ]) {

@@ -27,7 +27,13 @@ For every issuance, `@octokit/auth-app` signs an RS256 App JWT. The issuer sends
 }
 ```
 
-The example uses the planner's permissions. The endpoint policy supplies the approved repository and installation IDs and role permissions; the HTTP caller cannot choose them. Coder permissions are `contents: write`, `issues: read`, `pull_requests: write`.
+The example uses the planner's permissions. The endpoint policy supplies the approved repository and installation IDs and assigns permissions based on the pod's ServiceAccount.
+
+| ServiceAccount | Issued permissions |
+|---|---|
+| `planner` | `contents: read`, `issues: read` |
+| `coder` | `contents: write`, `pull_requests: write`, `issues: read` |
+| `reviewer` | `contents: read`, `pull_requests: write`, `issues: read` |
 
 The adapter uses only Octokit's App JWT API, bypassing its installation-token cache entirely. Node's built-in `fetch` sends a fresh token request for every issuance, including repeated or concurrent assignments. It returns `{ token, expiresAt }`, copying `expires_at` from GitHub without calculating an expiry.
 

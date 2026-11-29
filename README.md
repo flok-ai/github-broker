@@ -69,7 +69,7 @@ The broker never caches tokens and never accepts scope from the caller.
 | Requirement | Value |
 |---|---|
 | Namespace | `agents` |
-| ServiceAccount | `planner` or `coder`; anything else is denied |
+| ServiceAccount | `planner`, `coder`, or `reviewer`. Other roles are denied. |
 | Token | Projected ServiceAccount token with audience `token-broker` |
 | Pod annotation | `flok-ai.com/repo: owner/repo`, an exact match for a slug in the allowlist |
 
@@ -77,6 +77,9 @@ The broker never caches tokens and never accepts scope from the caller.
 |---|---|
 | `planner` | `contents: read`, `issues: read` |
 | `coder` | `contents: write`, `pull_requests: write`, `issues: read` |
+| `reviewer` | `contents: read`, `pull_requests: write`, `issues: read` |
+
+Reviewers can post comment reviews on pull requests opened by the same GitHub App. GitHub reserves approvals and requests for changes for reviewers other than the pull request author.
 
 ### Request
 
