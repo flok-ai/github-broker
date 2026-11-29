@@ -12,6 +12,11 @@ const permissionsByRole = {
     pull_requests: 'write',
     issues: 'read',
   },
+  reviewer: {
+    contents: 'read',
+    pull_requests: 'write',
+    issues: 'read',
+  },
 } satisfies Record<string, TokenPermissions>
 
 type Role = keyof typeof permissionsByRole
@@ -65,7 +70,8 @@ const schema = {
     + 'The reviewed pod UID and ServiceAccount must match the looked-up pod in namespace agents. '
     + 'Its flok-ai.com/repo annotation selects an allowlisted owner/repo. '
     + 'Planner permissions are contents: read and issues: read; coder permissions are contents: write, '
-    + 'pull_requests: write and issues: read. No caller-supplied scope or query string is accepted. '
+    + 'pull_requests: write and issues: read; reviewer permissions are contents: read, pull_requests: write and issues: read. '
+    + 'No caller-supplied scope or query string is accepted. '
     + 'Omit the body and JSON content type, or send {} as application/json. An empty body with a JSON content type returns 400. '
     + 'A successful response includes Cache-Control: no-store; expiresAt comes directly from the issuer.',
   tags: ['Tokens'],
