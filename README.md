@@ -137,6 +137,8 @@ Invalid configuration exits before listening with fixed diagnostics that omit su
 
 ### Deploy
 
+On pushes to `main`, after checks pass, CI publishes `<acr>.azurecr.io/github-broker:latest` and `sha-<full-commit>` from the production environment. It needs environment variable `AZURE_ACR_NAME` and secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID` for Azure OIDC, following platform-services.
+
 Use the commands below to bootstrap the broker or apply Kubernetes manifest changes. The Deployment manifest pulls the existing `latest` image from ACR.
 
 ```sh
