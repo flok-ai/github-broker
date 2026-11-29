@@ -9,6 +9,8 @@ deploy:
 	@set -a
 	source manifests/.env
 	set +a
+	: "$${AZURE_ACR_NAME:?Set AZURE_ACR_NAME in manifests/.env}"
+	: "$${GH_APP_ID:?Set GH_APP_ID in manifests/.env}"
 	echo "Deploying to cluster context: $$(kubectl config current-context)"
 	kubectl -n github-broker create configmap github-broker-repos \
 		--from-file=repos.flok.yaml --dry-run=client -o yaml | kubectl apply -f -
