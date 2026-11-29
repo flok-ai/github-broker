@@ -52,12 +52,6 @@ default = true
 name = "actionlint"
 
 [[plugin]]
-name = "eslint"
-version = "10.15.0"
-package_file = "package.json"
-package_filters = ["eslint"]
-
-[[plugin]]
 name = "hadolint"
 
 [[plugin]]

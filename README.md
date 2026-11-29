@@ -139,6 +139,8 @@ Invalid configuration exits before listening with fixed diagnostics that omit su
 
 On pushes to `main`, after checks pass, CI publishes `<acr>.azurecr.io/github-broker:latest` and `sha-<full-commit>` from the production environment. It needs environment variable `AZURE_ACR_NAME` and secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID` for Azure OIDC, following platform-services.
 
+Use the commands below to bootstrap the broker or apply Kubernetes manifest changes. The Deployment manifest pulls the existing `latest` image from ACR.
+
 ```sh
 cp manifests/.env.example manifests/.env
 # Edit manifests/.env with real names and IDs (gitignored).
@@ -153,7 +155,13 @@ kubectl -n github-broker get pods
 kubectl -n github-broker logs deployment/github-broker
 ```
 
-After publishing a new `latest` image, run `kubectl -n github-broker rollout restart deployment/github-broker`. The readiness probe uses `/healthz`. To inspect it locally, run `kubectl -n github-broker port-forward service/github-broker 3000:80` and `curl http://127.0.0.1:3000/healthz`.
+For a manual rollout using the manifest above, run `kubectl -n github-broker rollout restart deployment/github-broker` to pull the current `latest` image. The readiness probe uses `/healthz`. To inspect it locally, run `kubectl -n github-broker port-forward service/github-broker 3000:80` and `curl http://127.0.0.1:3000/healthz`.
+
+### Publish a release
+
+Review and merge the new version's entry in [CHANGELOG.md](CHANGELOG.md). Manually run [Release](.github/workflows/release.yaml) on `main` with a stable version tag (for example, `v0.3.0`) and the full SHA of the commit whose image should be released. The workflow adds the version tag to the existing image in ACR. The agent creates the Git tag and GitHub Release separately. Choose a commit whose `sha-<full-commit>` image already exists in ACR. Publishing does not depend on AKS rollout status.
+
+Configure a GitHub `release` environment restricted to `main` with Azure OIDC secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID` and variables `AZURE_ACR_NAME` and `CONTAINER_IMAGE_NAME`. Federate its Azure identity to that environment and grant it the **Container Registry Data Importer and Data Reader** role on the registry.
 
 ### Update the allowlist
 
