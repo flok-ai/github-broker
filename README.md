@@ -142,23 +142,26 @@ Invalid configuration exits before listening with fixed diagnostics that omit su
 
 On pushes to `main`, after checks pass, CI publishes `<acr>.azurecr.io/github-broker:latest` and `sha-<full-commit>` from the production environment. It needs environment variable `AZURE_ACR_NAME` and secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID` for Azure OIDC, following platform-services.
 
-Use the commands below to bootstrap the broker or apply Kubernetes manifest changes. The Deployment manifest pulls the existing `latest` image from ACR.
+Use `make deploy` to bootstrap the broker, apply Kubernetes manifest changes, or roll out the current `latest` image. It is a temporary, manual path run from the repository root. It requires Bash, `kubectl` and `envsubst`, plus a local `manifests/.env`:
 
 ```sh
 cp manifests/.env.example manifests/.env
 # Edit manifests/.env with real names and IDs (gitignored).
-set -a
-. manifests/.env
-set +a
-kubectl -n github-broker create configmap github-broker-repos --from-file=repos.flok.yaml --dry-run=client -o yaml | kubectl apply -f -
-envsubst '$AZURE_ACR_NAME $GH_APP_ID' < manifests/deployment.yaml | kubectl apply -f -
-kubectl apply -f manifests/service.yaml
-kubectl -n github-broker rollout status deployment/github-broker
+kubectl config current-context
+# Confirm this is the intended cluster before continuing.
+make deploy
+```
+
+The target sources `manifests/.env` and stops before touching the cluster if `AZURE_ACR_NAME` or `GH_APP_ID` is missing or empty. It then prints the current cluster context, applies the `github-broker-repos` ConfigMap from `repos.flok.yaml`, renders `manifests/deployment.yaml` with `envsubst` and applies it, applies `manifests/service.yaml`, restarts the Deployment so pods pull the current `latest` image from ACR, and waits up to 180 seconds for the rollout. Because it applies the local files, it includes any uncommitted edits.
+
+To check the result:
+
+```sh
 kubectl -n github-broker get pods
 kubectl -n github-broker logs deployment/github-broker
 ```
 
-For a manual rollout using the manifest above, run `kubectl -n github-broker rollout restart deployment/github-broker` to pull the current `latest` image. The readiness probe uses `/healthz`. To inspect it locally, run `kubectl -n github-broker port-forward service/github-broker 3000:80` and `curl http://127.0.0.1:3000/healthz`.
+The readiness probe uses `/healthz`. To inspect it locally, run `kubectl -n github-broker port-forward service/github-broker 3000:80` and `curl http://127.0.0.1:3000/healthz`.
 
 ### Publish a release
 
@@ -168,7 +171,7 @@ Configure a GitHub `release` environment restricted to `main` with Azure OIDC se
 
 ### Update the allowlist
 
-For an existing deployment, edit `repos.flok.yaml` and run the following from the repository root. The target requires Bash, `kubectl`, and the local `manifests/.env` file.
+For an existing deployment, edit `repos.flok.yaml` and run the following from the repository root. The target requires Bash, `kubectl`, and the local `manifests/.env` file. It is also the default goal, so a bare `make` runs it; use `make deploy` instead after changing the Deployment or Service manifest.
 
 ```sh
 kubectl config current-context
