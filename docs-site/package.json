@@ -9,6 +9,7 @@
   },
   "devDependencies": {
     "@astrojs/starlight": "0.42.8",
+    "@flok-ai/docs-theme": "github:flok-ai/docs-theme#1635bf679fc89b5bf56f67cfba0b96356f596141",
     "astro": "7.4.13",
     "starlight-openapi": "0.27.0"
   },
