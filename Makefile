@@ -1,4 +1,4 @@
-SHELL := /bin/bash
+SHELL := bash
 .DEFAULT_GOAL := update-repos-config
 .PHONY: deploy update-repos-config
 
