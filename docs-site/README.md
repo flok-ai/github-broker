@@ -1,6 +1,8 @@
 # Broker API reference
 
-Default [Starlight](https://starlight.astro.build/) theme with [starlight-openapi](https://starlight-openapi.vercel.app/getting-started/). Astro `7.4.4`, Starlight `0.42.8` and starlight-openapi `0.27.0` match the [platform-services reference package](https://github.com/flok-ai/platform-services/blob/main/docs-site/package.json). This is an independent npm package and lockfile; it has no TypeDoc, Tailwind, theme overrides or route middleware.
+[Starlight](https://starlight.astro.build/) with [starlight-openapi](https://starlight-openapi.vercel.app/getting-started/), styled by the shared [flok docs theme](https://github.com/flok-ai/docs-theme) so it matches the [Platform Services docs](https://flok-ai.github.io/platform-services/). Astro `7.4.13`, Starlight `0.42.8` and starlight-openapi `0.27.0` match the [platform-services reference package](https://github.com/flok-ai/platform-services/blob/main/docs-site/package.json). This is an independent npm package and lockfile; it has no TypeDoc or route middleware.
+
+The theme is a Starlight plugin (`docsTheme()` in `astro.config.mjs`), installed from GitHub rather than a registry. It brings Tailwind, the design tokens, the flat sidebar and the starlight-openapi component overrides; this site adds no styles of its own. Change the look in the theme repository, not here. starlight-openapi must stay at the exact version the theme pins as a peer dependency, because the overrides depend on its internals. Site-specific settings stay in `astro.config.mjs`: title, GitHub link, sidebar items and the HTTP API method badges.
 
 From the repository root on Node 24:
 
