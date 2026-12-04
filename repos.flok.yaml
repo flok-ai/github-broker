@@ -6,3 +6,7 @@
   slug: julie-ng/flok-eval-target
   repositoryId: 1480583052
   installationId: 178940509
+- name: flok infrastructure
+  slug: flok-ai/infrastructure
+  repositoryId: 1429349598
+  installationId: 189051463
