@@ -165,9 +165,9 @@ The readiness probe uses `/healthz`. To inspect it locally, run `kubectl -n gith
 
 ### Publish a release
 
-Review and merge the new version's entry in [CHANGELOG.md](CHANGELOG.md). Manually run [Release](.github/workflows/release.yaml) on `main` with a stable version tag (for example, `v0.3.0`) and the full SHA of the commit whose image should be released. The workflow adds the version tag to the existing image in ACR. The agent creates the Git tag and GitHub Release separately. Choose a commit whose `sha-<full-commit>` image already exists in ACR. Publishing does not depend on AKS rollout status.
+Review and merge the new version's entry in [CHANGELOG.md](CHANGELOG.md). The agent then creates the Git tag (for example, `v0.3.0`) on the merged commit and the GitHub Release. Pushing a `v*.*.*` tag runs [Publish release image](.github/workflows/publish.yml), which pulls the `sha-<full-commit>` image that CI pushed for that commit and pushes it again as the version without the `v` (`0.3.0`). Wait for CI to finish on `main` before tagging: the workflow fails if the SHA image does not exist yet. Publishing does not depend on AKS rollout status.
 
-Configure a GitHub `release` environment restricted to `main` with Azure OIDC secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID` and variables `AZURE_ACR_NAME` and `CONTAINER_IMAGE_NAME`. Federate its Azure identity to that environment and grant it the **Container Registry Data Importer and Data Reader** role on the registry.
+The workflow uses the GitHub `production` environment with Azure OIDC secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID` and the variable `AZURE_ACR_NAME`, the same environment CI uses to push. Pulling and pushing needs only the `AcrPush` role on the registry.
 
 ### Update the allowlist
 
