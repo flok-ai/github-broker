@@ -1,0 +1,36 @@
+name: Publish release image
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions: {}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    permissions:
+      id-token: write
+    env:
+      AZURE_ACR_NAME: ${{ vars.AZURE_ACR_NAME }}
+    steps:
+      - name: Sign in to Azure with OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      # Reuse the image built and published by CI on main for this exact commit.
+      - name: Tag published image with the version
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          az acr login --name "$AZURE_ACR_NAME"
+          image="$AZURE_ACR_NAME.azurecr.io/github-broker"
+          docker pull "$image:sha-$GITHUB_SHA"
+          docker tag "$image:sha-$GITHUB_SHA" "$image:${TAG_NAME#v}"
+          docker push "$image:${TAG_NAME#v}"

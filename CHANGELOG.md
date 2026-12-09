@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Pushing a `v*.*.*` tag publishes the release image to ACR, matching `platform-services`. The version tag has no `v` prefix (`0.3.0`). This replaces the manually dispatched Release workflow, which never published an image. ([#46](https://github.com/flok-ai/github-broker/issues/46))
+
 ## [0.3.0] - 2026-12-08
 
 Reviewer role, file-based repository allowlist and delivery workflows.
