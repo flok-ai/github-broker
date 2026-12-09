@@ -34,6 +34,7 @@ export default defineConfig({
       ],
       sidebar: [
         { slug: 'index' },
+        { slug: 'configuration' },
         { slug: 'github-issuer' },
         { slug: 'kubernetes-adapters' },
         ...openAPISidebarGroups,
