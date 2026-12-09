@@ -3,7 +3,7 @@ title: Configuration and access policy
 description: Who may request a token, which permissions each role gets, the repository allowlist file and the broker's environment variables.
 ---
 
-The broker takes no scope from the caller. The caller's pod identity and the allowlist decide the repository, and the ServiceAccount decides the permissions. The HTTP contract, request validation and error codes are in the HTTP API reference.
+The broker takes no scope from the caller. The caller's pod identity and the allowlist decide the repository, and the ServiceAccount decides the permissions. The HTTP contract, request validation and error codes are in the [HTTP API reference](../http-api/).
 
 ## Caller requirements
 
@@ -16,7 +16,7 @@ A pod can request a token when all of these hold:
 | Token | Projected ServiceAccount token with audience `token-broker` |
 | Pod annotation | `flok-ai.com/repo: owner/repo`, an exact match for a slug in the allowlist |
 
-The reviewed pod's UID and ServiceAccount must also match the pod the broker looks up. A pod that only carries the former `ai-native-sdlc/repository` annotation is denied with `403 assignment_denied`.
+The pod's UID and ServiceAccount must also match the token's claims, as returned by the TokenReview.
 
 ## Roles
 
