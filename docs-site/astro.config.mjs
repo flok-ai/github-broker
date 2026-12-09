@@ -10,6 +10,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'GitHub token broker',
+      lastUpdated: true,
       social: [
         {
           icon: 'github',

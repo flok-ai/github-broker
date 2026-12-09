@@ -3,6 +3,10 @@ title: Configuration and access policy
 description: Who may request a token, which permissions each role gets, the repository allowlist file and the broker's environment variables.
 ---
 
+:::caution[Check the repository for the latest]
+This page repeats parts of the repository README. The repository is the source of truth, so check [flok-ai/github-broker](https://github.com/flok-ai/github-broker) directly for the latest content.
+:::
+
 The broker takes no scope from the caller. The caller's pod identity and the allowlist decide the repository, and the ServiceAccount decides the permissions. The HTTP contract, request validation and error codes are in the [HTTP API reference](../http-api/).
 
 ## Caller requirements
