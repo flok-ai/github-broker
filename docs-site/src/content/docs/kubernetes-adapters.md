@@ -26,7 +26,7 @@ Use a test CA file via `NODE_EXTRA_CA_CERTS` when testing against a local HTTPS 
 - `POST /apis/authentication.k8s.io/v1/tokenreviews` sends the caller's token in `spec.token` and `spec.audiences: ["token-broker"]`. Only the broker's own token goes in the Authorization header.
 - `GET /api/v1/namespaces/{namespace}/pods/{podName}` reads the reviewed pod's UID, ServiceAccount and annotations. A missing annotation map becomes `{}`; the existing endpoint policy denies missing repository assignments.
 
-Both calls reject redirects and use a 30-second request timeout, including response-body reading. The broker's `token-broker` ServiceAccount in namespace `github-broker` needs `create` on `tokenreviews` in API group `authentication.k8s.io` cluster-wide and `get` on core `pods` in namespace `agents`. It needs neither list/watch access nor access to Kubernetes Secrets. RBAC manifests and deployment configuration are outside this adapter issue.
+Both calls reject redirects and use a 30-second request timeout, including response-body reading. The broker's `token-broker` ServiceAccount in namespace `github-broker` needs `create` on `tokenreviews` in API group `authentication.k8s.io` cluster-wide and `get` on core `pods` in namespace `agents`. It needs neither list/watch access nor access to Kubernetes Secrets. The repository does not ship RBAC manifests; the [README](https://github.com/flok-ai/github-broker#configuration-and-deployment) lists the RBAC the cluster infrastructure must provide.
 
 ## Results and failures
 

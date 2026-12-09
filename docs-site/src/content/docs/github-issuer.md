@@ -41,6 +41,6 @@ Startup failures throw `GitHubTokenIssuerError` with a fixed reason: `GH_APP_ID 
 
 ## Verification and limits
 
-`npm run lint`, `npm run typecheck` and `npm test` run on Node 24. Issuer tests generate a throwaway RSA key, mock all GitHub calls, verify JWT signatures and claims, assert exact request scopes, and exercise cache isolation and sanitized failures. They need no real key or network.
+`npm run lint`, `npm run typecheck` and `npm test` run on Node 24. Issuer tests generate a throwaway RSA key, mock all GitHub calls, verify JWT signatures and claims, assert exact request scopes, check that tokens are not reused across repositories, permissions, installations or repeated assignments, and check sanitized failures. They need no real key or network.
 
-A live GitHub check is a separate, human-run proof. Retries, token caching, metrics and key rotation are outside the MVP scope. Server wiring and deployment instructions are in the repository README.
+A live GitHub check is a separate, human-run proof. The issuer does not retry, cache tokens, emit metrics or rotate keys. Server wiring and deployment instructions are in the repository README.

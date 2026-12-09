@@ -10,6 +10,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'GitHub token broker',
+      lastUpdated: true,
       social: [
         {
           icon: 'github',
@@ -34,6 +35,7 @@ export default defineConfig({
       ],
       sidebar: [
         { slug: 'index' },
+        { slug: 'configuration' },
         { slug: 'github-issuer' },
         { slug: 'kubernetes-adapters' },
         ...openAPISidebarGroups,
