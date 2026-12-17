@@ -21,6 +21,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "npm run build && vitest run",
+    "verify": "npm run lint && npm run typecheck && npm test",
     "docs:build": "node --conditions=development --import tsx scripts/generate-openapi.ts && npm run build --prefix docs-site",
     "docs:dev": "node --conditions=development --import tsx scripts/generate-openapi.ts && npm run dev --prefix docs-site"
   },

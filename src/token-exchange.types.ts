@@ -36,11 +36,17 @@ export interface RepoLookup {
   (repo: string): Promise<RepositoryAssignment | undefined>
 }
 
-export interface TokenPermissions {
-  contents: 'read' | 'write'
-  issues: 'read'
-  pull_requests?: 'write'
-}
+export type TokenPermissions =
+  | {
+    contents: 'read' | 'write'
+    issues: 'read'
+    pull_requests?: 'write'
+  }
+  | {
+    contents?: never
+    issues?: never
+    pull_requests: 'read'
+  }
 
 export interface TokenIssuer {
   (assignment: RepositoryAssignment & { permissions: TokenPermissions }): Promise<{

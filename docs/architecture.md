@@ -7,6 +7,7 @@ Platform design: [broker architecture](https://github.com/flok-ai/flok/blob/main
 - Standalone Fastify API with one endpoint, `POST /v1/github-token`, plus `/healthz`. No UI.
 - Policy lives in the route and depends only on injected functions (`TokenExchangeOptions` in `src/token-exchange.types.ts`). `startServer(env)` in `src/start-server.ts` wires the real Kubernetes adapters, the GitHub App issuer and the YAML repo allowlist (`repos.flok.yaml`, mounted from a ConfigMap) behind an async `repoLookup`.
 - The pod annotation `flok-ai.com/repo: owner/repo` selects the repo. All flok Kubernetes keys use the `flok-ai.com/` prefix.
+- The broker maps five ServiceAccounts to [role-specific permissions](../README.md#caller-requirements). The `planner`, `coder` and `reviewer` roles serve agent pods. The read-only `foreman` and `run-reporter` roles serve workflow steps that run flok code.
 - Deployed to AKS and [verified live](./live-verification.md) on 2026-11-18.
 - CI verifies pull requests and `main` and uploads coverage to Qlty and publishes container images to ACR from `main`. The manual release workflow adds version tags to existing ACR images. AKS rollouts are manual. The API reference is generated offline from route schemas and published to GitHub Pages.
 
@@ -19,6 +20,7 @@ Platform design: [broker architecture](https://github.com/flok-ai/flok/blob/main
 
 | Date | Decision | Reasoning |
 |---|---|---|
+| 2026-12-15 | Confirm read-only roles for `foreman` and `run-reporter` ([#49](https://github.com/flok-ai/github-broker/issues/49)) | Foreman checks branch names and reads issues with `contents: read` and `issues: read`. Run reporter reads pull requests with `pull_requests: read`. Both tasks run without a model. |
 | 2026-11-22 | Rename the pod annotation `ai-native-sdlc/repository` to `flok-ai.com/repo` (#35), with no support for the old key | Use a domain flok controls as the prefix for all its Kubernetes keys, and `repo` to match the broker's naming since #23. A hard switch: nothing else consumes the key, and pods with the old key get `403`. Merge with the workflows change, then deploy the broker. |
 | 2026-11-22 | Move the decision log and live verification from the README into `docs/` | Keep the README focused on what the component is, how it fits and how to use it; follow the platform-services `docs/` layout. |
 | 2026-11-22 | Use a list of named repos keyed at runtime by slug (#23 review) | Display names make the file easier to scan as repos are added. Reject duplicate slugs to keep lookup unambiguous. |

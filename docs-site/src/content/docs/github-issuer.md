@@ -34,6 +34,8 @@ The example uses the planner's permissions. The endpoint policy supplies the app
 | `planner` | `contents: read`, `issues: read` |
 | `coder` | `contents: write`, `pull_requests: write`, `issues: read` |
 | `reviewer` | `contents: read`, `pull_requests: write`, `issues: read` |
+| `foreman` | `contents: read`, `issues: read` |
+| `run-reporter` | `pull_requests: read` |
 
 The adapter uses only Octokit's App JWT API, bypassing its installation-token cache entirely. Node's built-in `fetch` sends a fresh token request for every issuance, including repeated or concurrent assignments. It returns `{ token, expiresAt }`, copying `expires_at` from GitHub without calculating an expiry.
 

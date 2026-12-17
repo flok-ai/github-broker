@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Read-only broker roles for `foreman` (`contents: read`, `issues: read`) and `run-reporter` (`pull_requests: read`). ([#49](https://github.com/flok-ai/github-broker/issues/49))
+
 ### Changed
 
 - Pushing a `v*.*.*` tag publishes the release image to ACR, matching `platform-services`. The version tag has no `v` prefix (`0.3.0`). This replaces the manually dispatched Release workflow, which never published an image. ([#46](https://github.com/flok-ai/github-broker/issues/46))

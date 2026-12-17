@@ -16,7 +16,7 @@ A pod can request a token when all of these hold:
 | Requirement | Value |
 |---|---|
 | Namespace | `agents` |
-| ServiceAccount | `planner`, `coder` or `reviewer`. Other ServiceAccounts are denied. |
+| ServiceAccount | `planner`, `coder`, `reviewer`, `foreman` or `run-reporter`. Other ServiceAccounts are denied. |
 | Token | Projected ServiceAccount token with audience `token-broker` |
 | Pod annotation | `flok-ai.com/repo: owner/repo`, an exact match for a slug in the allowlist |
 
@@ -29,6 +29,8 @@ The pod's UID and ServiceAccount must also match the token's claims, as returned
 | `planner` | `contents: read`, `issues: read` |
 | `coder` | `contents: write`, `pull_requests: write`, `issues: read` |
 | `reviewer` | `contents: read`, `pull_requests: write`, `issues: read` |
+| `foreman` | `contents: read`, `issues: read` |
+| `run-reporter` | `pull_requests: read` |
 
 Every token is limited to the one repository from the pod's annotation. Reviewers can post comment reviews on pull requests opened by the same GitHub App. GitHub reserves approvals and requests for changes for reviewers other than the pull request author.
 
