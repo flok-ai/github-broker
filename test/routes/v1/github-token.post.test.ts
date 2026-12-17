@@ -108,6 +108,13 @@ for (const [role, permissions] of Object.entries({
     pull_requests: 'write',
     issues: 'read',
   },
+  foreman: {
+    contents: 'read',
+    issues: 'read',
+  },
+  'run-reporter': {
+    pull_requests: 'read',
+  },
 })) {
   test(`issues a scoped token for ${role}`, async ({ onTestFinished }) => {
     const f = fixture()
@@ -144,6 +151,30 @@ for (const [role, permissions] of Object.entries({
     expect(f.podLookup.mock.invocationCallOrder[0]).toBeLessThan(f.tokenIssuer.mock.invocationCallOrder[0])
     expect(f.logs()).not.toContain('projected-secret')
     expect(f.logs()).not.toContain(issued.token)
+  })
+
+  test(`denies ${role} without a repository annotation`, async ({ onTestFinished }) => {
+    const f = fixture()
+    onTestFinished(() => f.app.close())
+    f.tokenValidator.mockResolvedValue({
+      ...identity,
+      serviceAccount: role,
+    })
+    f.podLookup.mockResolvedValue({
+      ...pod,
+      serviceAccount: role,
+      annotations: {},
+    })
+
+    const response = await f.app.inject({
+      method: 'POST',
+      url: '/v1/github-token',
+      headers,
+    })
+    expect(response.statusCode).toBe(403)
+    expect(response.json()).toEqual({ error: { code: 'assignment_denied' } })
+    expect(f.repoLookup).not.toHaveBeenCalled()
+    expect(f.tokenIssuer).not.toHaveBeenCalled()
   })
 }
 
@@ -255,7 +286,6 @@ for (const mismatch of [{ uid: 'replacement-pod' }, { serviceAccount: 'coder' }]
 }
 
 for (const value of [
-  undefined,
   '',
   'repo',
   '/repo',
@@ -265,12 +295,12 @@ for (const value of [
   ' owner/repo',
   'owner.name/repo',
 ]) {
-  test(`denies missing or malformed repository: ${JSON.stringify(value)}`, async ({ onTestFinished }) => {
+  test(`denies malformed repository: ${JSON.stringify(value)}`, async ({ onTestFinished }) => {
     const f = fixture()
     onTestFinished(() => f.app.close())
     f.podLookup.mockResolvedValue({
       ...pod,
-      annotations: value === undefined ? {} : { [annotation]: value },
+      annotations: { [annotation]: value },
     })
     const response = await f.app.inject({
       method: 'POST',

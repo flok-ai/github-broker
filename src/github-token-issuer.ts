@@ -31,7 +31,10 @@ function hasOnlyScopeKeys(scope: TokenPermissions): boolean {
 }
 
 function hasPermittedGrants(scope: TokenPermissions): boolean {
-  return ['read', 'write'].includes(scope.contents)
+  if (scope.pull_requests === 'read') {
+    return Object.keys(scope).length === 1
+  }
+  return (scope.contents === 'read' || scope.contents === 'write')
     && scope.issues === 'read'
     && (scope.pull_requests === undefined || scope.pull_requests === 'write')
 }

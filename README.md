@@ -69,7 +69,7 @@ The broker never caches tokens and never accepts scope from the caller.
 | Requirement | Value |
 |---|---|
 | Namespace | `agents` |
-| ServiceAccount | `planner`, `coder`, or `reviewer`. Other roles are denied. |
+| ServiceAccount | `planner`, `coder`, `reviewer`, `foreman` or `run-reporter`. Other roles are denied. |
 | Token | Projected ServiceAccount token with audience `token-broker` |
 | Pod annotation | `flok-ai.com/repo: owner/repo`, an exact match for a slug in the allowlist |
 
@@ -78,6 +78,8 @@ The broker never caches tokens and never accepts scope from the caller.
 | `planner` | `contents: read`, `issues: read` |
 | `coder` | `contents: write`, `pull_requests: write`, `issues: read` |
 | `reviewer` | `contents: read`, `pull_requests: write`, `issues: read` |
+| `foreman` | `contents: read`, `issues: read` |
+| `run-reporter` | `pull_requests: read` |
 
 Reviewers can post comment reviews on pull requests opened by the same GitHub App. GitHub reserves approvals and requests for changes for reviewers other than the pull request author.
 
@@ -206,7 +208,7 @@ The server listens on `127.0.0.1:3000`; set `HOST` and `PORT` to override. Runni
 - `npm test`: build the service, then run mocked endpoint tests and process tests for address configuration and SIGINT/SIGTERM shutdown.
 - `npm test -- --coverage`: report V8 coverage of `src/` in the terminal and write `coverage/lcov.info`. Code exercised only by spawned server processes is outside the report.
 
-Before a PR, run `npm run lint`, `npm run typecheck`, `npm test` and `npm run docs:build`. GitHub Actions verifies pull requests and pushes to `main`; after verification passes, a separate job uploads the LCOV report to Qlty using GitHub OIDC.
+Before a PR, run `npm run verify` (lint, typecheck and tests) and `npm run docs:build`. GitHub Actions verifies pull requests and pushes to `main`; after verification passes, a separate job uploads the LCOV report to Qlty using GitHub OIDC.
 
 Build the image locally with `docker build -t github-broker:local .` and run it with `docker run --env-file <local-env-file> --mount type=bind,src=<absolute-key-file>,dst=/mnt/app.pem,readonly --mount type=bind,src="$(pwd)/repos.flok.yaml",dst=/app/repos.flok.yaml,readonly -e GH_APP_PRIVATE_KEY_PATH=/mnt/app.pem -p 3000:3000 github-broker:local`. The image uses the pinned platform-services Node 24 base, production dependencies and the non-root node user. The Docker context allows only build inputs.
 

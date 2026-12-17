@@ -101,6 +101,10 @@ test('does not reuse tokens across repositories, permissions, installations or r
     },
     {
       ...assignment,
+      permissions: { pull_requests: 'read' } satisfies TokenPermissions,
+    },
+    {
+      ...assignment,
       installationId: 18,
     },
     assignment,
@@ -225,6 +229,10 @@ test.each([
       ...assignment.permissions,
       pull_requests: 'read',
     },
+  },
+  {
+    ...assignment,
+    permissions: { pull_requests: 'write' },
   },
   {
     ...assignment,

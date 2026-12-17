@@ -11,6 +11,7 @@ export default defineConfig([
     ignores: [
       'dist/**',
       'coverage/**',
+      'tmp/**',
       'docs-site/dist/**',
       'docs-site/.astro/**',
     ],
