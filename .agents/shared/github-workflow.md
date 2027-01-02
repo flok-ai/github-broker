@@ -24,6 +24,8 @@
 
 - Use small, atomic Conventional Commits (`type(scope): description`).
 - Before creating or updating a PR, read `.github/pull_request_template.md` and use it to structure the description. Preserve its headings and checklist, fill in each section, and verify the submitted description follows the template.
+- `gh` and the API do not apply issue templates. Before creating an issue, read the matching file in `.github/ISSUE_TEMPLATE/` and follow its structure.
+- Verify changes locally before pushing. Do not wait for or poll CI checks on GitHub to finish a task: they are too slow. Hand over the PR as soon as it is open or updated.
 - Always create new branches from `origin/main` and target PRs at `main` on the `origin` remote.
 - Name task branches `agent/<issue>-<short-name>` when the work has an issue, for example `agent/4-reviewer-eval-harness`. Use `agent/<short-name>` when it has none. `<short-name>` is two to four lowercase words joined by hyphens.
 
